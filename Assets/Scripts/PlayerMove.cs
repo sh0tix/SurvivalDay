@@ -54,6 +54,7 @@ public class PlayerMove : NetworkBehaviour
 
             if (playerCamera != null)
             {
+                playerCamera.gameObject.SetActive(true);
                 playerCamera.enabled = true;
                 AudioListener listener = playerCamera.GetComponent<AudioListener>();
                 if (listener != null) listener.enabled = true;
@@ -72,6 +73,7 @@ public class PlayerMove : NetworkBehaviour
             if (playerCamera != null)
             {
                 playerCamera.enabled = false;
+                playerCamera.gameObject.SetActive(false);
                 AudioListener listener = playerCamera.GetComponent<AudioListener>();
                 if (listener != null) listener.enabled = false;
             }
