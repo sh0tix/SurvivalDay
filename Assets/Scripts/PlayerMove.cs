@@ -17,9 +17,10 @@ public class PlayerMove : NetworkBehaviour
     [SerializeField] private float bottomClamp = -90.0f;
 
     [Header("Pickup & Throw")]
+    [SerializeField] private KeyCode pickupKey = KeyCode.E;
+    [SerializeField] private KeyCode throwKey = KeyCode.Q;
     [SerializeField] private Transform holdPoint;
     [SerializeField] private float pickupRange = 3.5f;
-    [SerializeField] private float holdSmoothSpeed = 15f;
     [SerializeField] private float throwForce = 12f;
     [SerializeField] private LayerMask pickupMask = ~0;
 
@@ -93,7 +94,6 @@ public class PlayerMove : NetworkBehaviour
         GetInput();
         DoRotation();
         HandlePickupInput();
-        UpdateHeldPosition();
 
         velocity.y += gravity * Time.deltaTime;
         controller.Move(velocity * Time.deltaTime);
@@ -139,17 +139,12 @@ public class PlayerMove : NetworkBehaviour
 
     private void HandlePickupInput()
     {
-        if (Input.GetMouseButtonDown(0) && heldRb == null)
+        if (Input.GetKeyDown(pickupKey) && heldRb == null)
         {
             TryPickupObject();
         }
 
-        if (Input.GetMouseButtonUp(0) && heldRb != null)
-        {
-            DropObject();
-        }
-
-        if (Input.GetMouseButtonDown(1) && heldRb != null)
+        if (Input.GetKeyDown(throwKey) && heldRb != null)
         {
             ThrowObject();
         }
@@ -158,7 +153,7 @@ public class PlayerMove : NetworkBehaviour
     private void TryPickupObject()
     {
         Transform rayOrigin = playerCamera != null ? playerCamera.transform : cameraTarget;
-        if (rayOrigin == null) return;
+        if (rayOrigin == null || holdPoint == null) return;
 
         Ray ray = new Ray(rayOrigin.position, rayOrigin.forward);
         Debug.DrawRay(ray.origin, ray.direction * pickupRange, Color.yellow, 1f);
@@ -175,19 +170,10 @@ public class PlayerMove : NetworkBehaviour
                 heldRb.useGravity = false;
                 heldRb.isKinematic = true;
                 heldRb.transform.SetParent(holdPoint);
+                heldRb.transform.localPosition = Vector3.zero;
+                heldRb.transform.localRotation = Quaternion.identity;
             }
         }
-    }
-
-    private void UpdateHeldPosition()
-    {
-        if (heldRb == null || holdPoint == null) return;
-
-        heldRb.transform.localPosition = Vector3.Lerp(
-            heldRb.transform.localPosition,
-            Vector3.zero,
-            holdSmoothSpeed * Time.deltaTime
-        );
     }
 
     private void DropObject()
